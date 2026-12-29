@@ -1,0 +1,14 @@
+<!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Festknappen · Prøv editoren</title>
+<style>body{margin:0;background:#f8f6f0;color:#251321;font:16px system-ui;display:grid;grid-template-columns:minmax(320px,400px) 1fr}aside{padding:20px;box-sizing:border-box;overflow:auto;height:100dvh}main{background:#110912;align-self:center;position:relative}h1{font: bold 32px Georgia;margin:5px 0}aside>p{line-height:1.45}#log{color:#ffdc94;display:block;padding:12px;min-height:32px;text-align:center} @media(max-width:820px){body{display:flex;flex-direction:column}main{order:-1}aside{height:auto}iframe{height:55vh!important}}</style>
+<aside><h1>Festknappen</h1><p>Prøv opsætningen med fiktive enheder. Ændringer vises i spillet og gemmes ikke i Home Assistant.</p></aside><main><output id="log">Simulering · Ingen fysiske enheder styres</output></main>
+<script src="dist/Festknappen.js"></script><script>
+const card=document.createElement('festknappen-card'),editor=card.constructor.getConfigElement();
+const states={};
+for(const [id,name] of Object.entries({'light.a':'Vindue','light.b':'Sofa','light.c':'Bar','light.d':'Bord','media_player.screen':'TV','media_player.hub':'Nest Hub','media_player.audio':'Musik','tts.voice':'Dansk tale','script.lys':'Eksisterende lys','script.film':'Eksisterende TV'}))states[id]={state:id.endsWith('audio')?'playing':'on',attributes:{friendly_name:name,supported_color_modes:['xy']}};
+const hass={states,callService:async(d,s,v)=>{document.querySelector('#log').textContent='Simulering · '+d+'.'+s+'  '+(v.entity_id||'')}};
+document.querySelector('main').append(card);document.querySelector('aside').append(editor);
+editor.addEventListener('config-changed',e=>card.setConfig(e.detail.config));
+card.hass=editor.hass=hass;
+const cfg={...card.constructor.getStubConfig(),name:'Nytårsfest',a:['light.a'],b:['light.b']};
+card.setConfig(cfg);editor.setConfig(cfg);
+</script></html>

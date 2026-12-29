@@ -1,0 +1,136 @@
+<!doctype html><html lang="da"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Festknappen · Spil</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100b13;color:#fff4d9;font:500 clamp(15px,3.2vmin,26px) system-ui;text-align:center;overflow:hidden;--gold:#ffda8b}
+body:before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 50% 47%,var(--glow,#5a131d),transparent 65%),repeating-conic-gradient(from 6deg,#fff1ce06 0 7deg,transparent 7deg 14deg);z-index:-3}
+body:after{content:'';position:fixed;inset:2vmin;border:1px solid #d6ae6366;outline:1px solid #d6ae6333;outline-offset:5px;pointer-events:none}
+header,footer{position:absolute;left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;color:var(--gold);font-size:clamp(11px,2.1vmin,19px);letter-spacing:.13em;font-weight:700}
+header{top:4vh}footer{bottom:4vh;justify-content:center;letter-spacing:.04em}
+button,select{cursor:pointer;border:1px solid #efcd8566;border-radius:40px;padding:.65em 1.15em;background:#251822;color:var(--gold);font:inherit;touch-action:manipulation}
+button:active{transform:scale(.96)}main{position:absolute;inset:12% 4% 15%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2vmin;overflow:auto}
+h1,h2,p{margin:0}h1{font: bold min(9vmin,10vw) Georgia;color:var(--gold)}h2{font-size:4vmin}p{max-width:34em;line-height:1.35;text-wrap:balance}
+small{font-size:.76em;color:#e3cda9}#ring{width:min(59vh,81vw);aspect-ratio:1;position:relative;background:conic-gradient(#ffe69d var(--p,100%),#271923 0);padding:5px;border-radius:50%;box-shadow:0 12px 25px #000b}
+#press{width:100%;height:100%;padding:0;border:0;background:radial-gradient(ellipse at 46% 12%,#ff8270,#ed222b 33%,#bd0013 68%,#5f0007 90%);box-shadow:inset 0 -2vmin #5b010b,inset 0 1vmin 2vmin #fff6,0 0 0 .7vmin #240e0b,0 0 0 1.2vmin #9c5922;border-radius:50%;color:#fff8dd;text-shadow:0 .45vmin .6vmin #690707;font-size:min(10vh,14vw);font-weight:1000;letter-spacing:.04em;animation:pulse 2s infinite alternate}
+#rim{width:100%;height:100%;padding:8%;border-radius:50%;background:conic-gradient(#784119,#ffeeb9,#a76c2a,#ffe39a,#784119,#ffeeb9,#a76c2a,#ffe39a,#784119)}
+#press span{display:block;font:italic .31em Georgia;letter-spacing:.04em}
+.lock #rim{opacity:.25}.lock #press{animation:none}#clock{position:absolute;inset:0;display:grid;place-content:center;font:bold min(11vh,14vw) Georgia;pointer-events:none;font-variant-numeric:tabular-nums}
+@keyframes pulse{to{filter:brightness(1.16);transform:scale(1.02)}}@keyframes drift{to{transform:translateY(-110vh) rotate(240deg)}}i{position:fixed;bottom:-4vh;background:#ffcd76;border-radius:50%;pointer-events:none;animation:drift linear infinite;z-index:-1}
+@keyframes turn{from{transform:translateY(-100%) rotate(-180deg);opacity:0}}@keyframes print{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}@keyframes sway{to{transform:rotate(12deg) translateY(-8%)}}
+.big{font:bold 14vmin Georgia;animation:turn .65s;color:var(--gold)}.a0,.a6,.a8{animation:sway .45s alternate infinite}.a5{animation:pulse .9s infinite alternate;filter:drop-shadow(0 0 22px violet)}.a2{animation:pulse .5s infinite alternate}
+.paper{background:#fff1cf;color:#25131d;padding:3vmin;box-shadow:0 -6px #0008;font-family:monospace;animation:print 1.4s;max-width:90%}.a4+p,.a4~p{animation:print 1s}
+dialog{background:#1b121c;color:#fff5da;border:1px solid #daaf6c;border-radius:18px;width:min(580px,94%);font-size:17px}dialog::backdrop{background:#000b}dialog>*{margin:7px auto}input{max-width:100%}#tests{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}#tests button{font-size:14px}#msg{position:fixed;bottom:15%;left:50%;transform:translateX(-50%);background:#201423;color:white;border-radius:2em;padding:.6em 1em;z-index:5;pointer-events:none}
+@media(max-aspect-ratio:4/5){header{letter-spacing:0}main{inset:12% 6% 18%}footer{font-size:14px}p{font-size:18px}}
+main:has(section){gap:1.2vmin}main:has(section) .big{font-size:10vmin}main:has(section) h1{font-size:min(7vmin,9vw)}.paper{padding:1.8vmin;margin:auto}section{max-width:100%}#reel{font-size:min(14vmin,20vw)}@media(max-height:500px){main:has(section){justify-content:safe center}}footer{pointer-events:none}
+
+.slot{width:min(94%,760px);display:grid;justify-items:center;gap:1.75vmin}
+.slot h1{font-size:min(7vh,9vw);text-shadow:0 3px #8e3f12}
+.machine{display:flex;gap:1.3vmin;background:linear-gradient(120deg,#9a5419,#ffebac,#ac651f,#ffe7a9);padding:1.6vmin;border-radius:3vmin;box-shadow:0 5px 0 #673315,0 12px 30px #0009}
+.machine b{color:#c51421;display:grid;place-items:center;width:min(17vh,23vw);height:min(18vh,25vw);font:900 min(13vh,17vw) Georgia;background:linear-gradient(#c9a674,#fffae9 30%,#fff5cd 70%,#c9a674);border-radius:1.6vmin;box-shadow:inset 0 0 1vmin #4f1c0c99}
+.machine b.roll{filter:blur(1px)}.slot button{background:linear-gradient(#fa4438,#a10717);border:2px solid #ffc45f;color:#fff4d9;font-weight:900;min-width:12em;box-shadow:0 4px #5f0c13}
+.slot button:disabled{opacity:.6}.slot small{letter-spacing:.1em}.slot p{font-size:clamp(15px,3.15vmin,26px)}.slot em{color:#ffe59c;font-style:normal;font-size:.81em}
+</style>
+<header><span>✦ FESTKNAPPEN</span><button onclick="settings.showModal()">Vært ⚙</button></header>
+<main id="stage"></main><footer id="law"></footer><aside hidden id="msg"></aside>
+<dialog id="settings"><b>Værtsmenu</b><p id="stats"></p><button onclick="settings.close()">Tilbage</button> <button onclick="document.documentElement.requestFullscreen?.().catch(()=>note('Brug F11 til fuld skærm'))">Fuld skærm</button>
+<p>Vælg lokale lydfiler med sangens titel som filnavn. Ellers nynner en gæst. Filerne bliver på enheden.</p><input type=file multiple accept="audio/*" id="songs"><p id="count"></p>
+<label><input id="sound" type="checkbox" checked> Lydeffekter</label>
+<p>Prøv et udfald uden at ændre festen</p><div id="tests"></div>
+<button onclick="finish()">Afslut runde / vis knap</button><button onclick="if(confirm('Slet pausen, loven, historikken og alle gevinster, og fyld lageret op?')){s={};save();finish()}">Nulstil festen</button></dialog>
+<script>
+const pauseSec=300, jackpotChance=0.15;
+const rows=[
+['🥂','Fællesskål',16,'Skål med den, du har kendt i kortest tid.|Du har ti sekunder til at udbringe en skål for noget, du håber sker i 2027.|Skål med én, du endnu ikke har talt med i aften.|Alle rejser sig. Skål for en beslutning fra 2026, der viste sig at være overraskende god!|Skål for den, der har haft længst til festen.'],
+['🎲','Udfordring',18,'Hold en nytårstale uden at sige »jeg«.|Sælg en serviet til selskabet som årets vigtigste opfindelse.|Efterlign en gæst, indtil nogen gætter hvem.|Fortæl to sandheder og én løgn om dit 2026.|Få nogen til at grine på 30 sekunder.|Hold en takketale for prisen som årets bedste til at sætte ting i opvaskeren.|Forklar dit arbejde til en femårig.|Giv en vejrmelding for stemningen i stuen.|Kommentér den næste skål som en sportsfinale.|Vis dit 2026 med tre ansigtsudtryk.'],
+['🚨','Festpolitiet',14,'Ulovlig omgang med festknappen • 1 shot tequila eller 10 sekunders luftguitar|Parkering på dansegulvet • 2 slurke øl eller 2 dansetrin|Manglende blink ved vending • 1 slurk eller en catwalk gennem stuen|Grov forsømmelse af dansegulvet • 20 sekunders solodans|Overdreven selvhøjtidelighed • Fortæl en pinlig historie|Mistænkeligt godt humør • Del tre komplimenter ud'],
+['🎵','Gæt en sang',12,'Du, der trykkede, gætter titlen. Rigtigt gæt giver dig lov til at dele én slurk ud. Gætter du forkert, tager du selv én.'],
+['📜','Den nye lov',10,'Alle skal tiltales med titel og efternavn.|Ingen må sige »ja« eller »nej«.|Man skal skåle, før man siger »2027«.|Alle spørgsmål skal afsluttes med »Deres Majestæt«.|Det er forbudt at pege med en finger. Brug albuen.|Alle skal sige »skift«, når de er færdige med at tale.'],
+['🔮','Spåkuglen',10,'I marts vil du kalde et impulskøb til 2.000 kroner for en investering.|Til sommer bliver du fanget på et gruppefoto midt i en meget ambitiøs dans.|Din største sportspræstation i 2027 bliver at nå en bus, der alligevel venter.|Du finder indre ro i 2027. Den ligger i en jakkelomme sammen med en gammel kvittering.|I februar opretter du en gruppechat. Den bliver straks slået på lydløs.'],
+['⚔️','Duellen',10,'Sten, saks, papir. Først til tre sejre!|Luk øjnene, og sig stop efter 30 sekunder. En gæst tager tid. Tættest på vinder.|Nævn på skift europæiske hovedstæder. Første gentagelse eller fem sekunders stilhed taber.|Se hinanden i øjnene. Første grin taber.|Nævn på skift noget fra nytårsbordet uden at kigge. Første fejl taber.'],
+['777','Jackpot',15,'Du har tre forsøg på den enarmede tyveknægt!'],
+['🪩','Dansegulvet kalder',5,'Vent på musikken og start timeren! Den, der trykkede, viser det første trin. Resten kopierer i 30 sekunder.']
+],colors=['#744010','#452776','#69203b','#163d65','#734220','#502483','#183e53','#926415','#693475'];
+let s={},demo=false,busy=false,seq=0,ctx,audio,expiry,tip,clip,last=-1,tracks=[],songBag=[];
+try{s=JSON.parse(localStorage.festknappenV7||'{}')}catch{}
+function remaining(i){return i===3?6-(s.usedB??(s.bomb?1:0)):2-(s.usedC||0)}
+function available(i){return demo?(i===3?6:2)-round.history.filter(v=>v.i===i).length:remaining(i)}
+function light(i){if(!demo&&parent!==window)parent.postMessage({fest27:i,task:''},'*')}
+function save(){try{localStorage.festknappenV7=JSON.stringify(s)}catch{note('Kan ikke gemme. Hold siden åben.')}}
+function note(t){msg.innerText=t;msg.hidden=false;clearTimeout(tip);tip=setTimeout(()=>msg.hidden=true,2600)}
+function clickFx(f=650){if(!sound.checked)return;try{ctx??=new AudioContext();ctx.resume();let a=ctx.createOscillator(),g=ctx.createGain();a.type='triangle';a.frequency.value=f;a.frequency.exponentialRampToValueAtTime(80,ctx.currentTime+.09);g.gain.value=.12;g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.1);a.connect(g).connect(ctx.destination);a.start();a.stop(ctx.currentTime+.11)}catch{}}
+function spark(n,fast=false){while(n--){let e=document.createElement('i'),d=fast?1+Math.random()*2:7+Math.random()*15;e.style.cssText='left:'+Math.random()*100+'%;width:'+(fast?9:Math.random()*4+1)+'px;height:'+(fast?16:3)+'px;animation-duration:'+d+'s;animation-delay:'+(-Math.random()*d)+'s;opacity:'+(fast?1:Math.random()*.65)+';'+(fast?'border-radius:0;background:hsl('+Math.random()*60+'deg 95% 68%)':'');document.body.append(e);if(fast)setTimeout(()=>e.remove(),4000)}}
+const pick=a=>a[Math.floor(Math.random()*a.length)],time=t=>[Math.floor(t/60),t%60].map(x=>String(x).padStart(2,'0')).join(':'),left=t=>Math.max(0,Math.ceil(((t||0)-Date.now())/1000)),btn=(t,fn)=>'<button onclick="'+fn+'">'+t+'</button>';
+function draw(){if(!s.won&&s.last!==7&&Math.random()<jackpotChance)return 7;let options=rows.map((r,i)=>i).filter(i=>i!==s.last&&i!==7&&!(i===4&&left(s.until)));let w=Math.random()*options.reduce((a,i)=>a+rows[i][2],0);return options.find(i=>(w-=rows[i][2])<0)??0}
+function finish(){if(s.round&&!demo){delete s.round;save()}settings.close();seq++;busy=false;demo=false;clearTimeout(expiry);stopSong();document.body.style.removeProperty('--glow');stage.innerHTML='<div id="ring"><div id="rim"><button id="press" onclick="start()">TRYK<span>På eget ansvar</span></button></div><div id="clock"></div></div>';tick()}
+function tick(){
+let t=left(s.next),l=left(s.until);if(!busy){ring.className=t?'lock':'';ring.style.setProperty('--p',(t?100*(1-t/pauseSec):100)+'%');clock.innerText=t?time(t):''}
+if(s.until&&!l){delete s.until;save();note('Loven er ophævet!');clickFx()}
+law.innerText=l?'📜 '+s.rule+' · Brud = 1 slurk · '+time(l):busy?'Alle slurke og shots er frivillige · Alkoholfrit tæller også':'✦   FESTKNAPPEN   ✦';
+stats.innerText=(s.n||0)+' tryk · Jackpot '+(s.won?'vundet':'ledig')+' · '+time(t)+' · Bordbomber '+remaining(3)+'/6 · Konfettirør '+remaining(6)+'/2';
+let timer=document.getElementById('timer');if(timer)timer.innerText=time(left(+timer.dataset.end))}
+async function start(test){
+if(test!==undefined&&s.round)return note('Afslut jackpotrunden først.');if(test===undefined&&(busy||left(s.next)))return note(pick(['Slap nu af, makker.','Din ansøgning er afvist.','Festknappen er på overenskomstmæssig pause.','Tålmodighed er en dyd.']));
+finish();busy=true;demo=test!==undefined;const id=seq,k=demo?test:draw(),[symbol,title,,pool]=rows[k],items=pool.split('|');let bag=(s['b'+k]||[]).filter(v=>items.includes(v));if(!bag.length)bag=items.slice();let task=pick(demo?items:bag);
+if(!demo){s['b'+k]=bag.filter(x=>x!==task);s.last=k;s.next=Date.now()+pauseSec*1000;s.n=(s.n||0)+1;if(k===4){s.until=0}s.pending=[k,task];save();light(9)}
+clickFx();stage.innerHTML='<small>✦ &nbsp; LYKKEN DREJER &nbsp; ✦</small><div class="big" id="reel"></div>';tick();
+for(let j=0;j<24;j++){if(id!==seq)return;reel.innerText=Array.from({length:3},()=>pick(rows)[0].replace('777','7️⃣')).join(' ');clickFx(450+j*12);await new Promise(r=>setTimeout(r,demo?45:65+j*j*.77))}
+if(id===seq)show(k,task)}
+
+const prizes=[
+ ['7','Guldgaven','Jackpot! Åbn guldgaven foran alle.'],
+ ['🍋','Tequila','Du har vundet et shot tequila eller et alkoholfrit shot.'],
+ ['🍺','To slurke','Tag to slurke af det, du har i glasset.'],
+ ['🎉','Bordbombe','Du har vundet en bordbombe. Hent den hos værten!'],
+ ['🎧','DJ','Du vælger det næste nummer på dansegulvet.'],
+ ['✦','Nitte','Så tæt på …'],['🎊','Konfettirør','Du har vundet et konfettirør. Hent det hos værten!']
+];
+let round,rolling=false;
+function slots(resume=false){
+ rolling=false;round=demo?{history:[]}:s.round;
+ document.body.style.setProperty('--glow','#77231f');paint();tick();
+ if(!demo)expiry=setTimeout(finish,Math.max(30000,s.next-Date.now()))
+}
+function paint(){
+ const n=round.history.length,r=round.history[n-1],icons=r?r.icons.map(x=>prizes.some(p=>p[0]===x)?x:'✦'):['✦','✦','✦'];
+ const loot=round.history.filter(x=>x.i!==5).map(x=>prizes[x.i][1]);
+ stage.innerHTML='<div class="slot"><small>'+(demo?'PRØVE · ':'')+'FORSØG '+Math.min(3,n+1)+' / 3</small><h1>'+(r?.i===0?'JACKPOT!':'Den enarmede tyveknægt')+'</h1><div class="machine">'+icons.map(x=>'<b>'+x+'</b>').join('')+'</div><p id="verdict">'+(r?(r.i===5&&n===3?'Nitte på sidste forsøg!':prizes[r.i][2]):'Tre ens giver gevinst. Tre syvtaller vinder guldgaven.')+'</p><em>'+(loot.length?'Vundet · '+loot.join(' + '):['🍋 Shot','🍺 To slurke',available(3)>0?'🎉 Bordbombe':'',available(6)>0?'🎊 Konfettirør':'','🎧 DJ'].filter(Boolean).join('　'))+'</em>'+btn(n===3?'Færdig':'SPIN  ·  '+(4-(n+1))+' tilbage',n===3?'finish()':'spin()')+'</div>'
+}
+function outcome(x){
+ const i=x<.1?0:x<.25?1:x<.45?2:x<.60?3:x<.65?6:x<.80?4:5;
+ if(i===0&&(round.won||(!demo&&s.won))||(i===3||i===6)&&available(i)<=0)return 4;
+ return i
+}
+async function spin(){
+ if(rolling||round.history.length>=3)return;
+ rolling=true;const id=seq,i=outcome(Math.random()),icons=Array(3).fill(prizes[i][0]);
+ if(i===5){let a=prizes.filter((_,idx)=>idx!==5).map(p=>p[0]);icons[0]=pick(a);icons[1]=pick(a);icons[2]=pick(a.filter(v=>v!==icons[0]))}
+ round.history.push({i,icons});if(i===0)round.won=true;
+ if(!demo){if(i===0)s.won=true;if(i===3)s.usedB=7-remaining(3);if(i===6)s.usedC=3-remaining(6);save();light(10)}
+ stage.querySelector('button').disabled=true;verdict.innerText='Hjulene snurrer …';
+ const reels=stage.querySelectorAll('b');
+ for(let j=0;j<=26;j++){
+ if(id!==seq)return;
+ reels.forEach((b,m)=>{let end=12+m*7;if(j<=end){b.className=j===end?'':'roll';b.innerText=j===end?icons[m]:pick(prizes.filter((_,idx)=>idx!==5))[0];if(j===end)clickFx(1000)}});
+ if(j%3===0)clickFx(360);await new Promise(r=>setTimeout(r,65+j*2))}
+ if(id!==seq)return;rolling=false;paint();if(i!==5)spark(i===0||i===6?105:22,true);
+ if(!demo&&i===0&&parent!==window)parent.postMessage({fest27:7,task:prizes[0][2]},'*')
+}
+function show(k,task){
+if(!Number.isInteger(k)||!rows[k]||!rows[k][3].split('|').includes(task)){delete s.pending;save();finish();return}
+busy=true;const [symbol,title]=rows[k];document.body.style.setProperty('--glow',colors[k]);clickFx(1000);
+if(!demo){if(k===4){s.rule=task;s.until=Date.now()+600000};delete s.pending;if(k===7)s.round={history:[]};save();if(k!==7&&window.parent!==window)parent.postMessage({fest27:k,task:k===6?'Vælg en makker':task},'*')}
+if(k===7)return slots();if(k===0)spark(25,true);
+stage.innerHTML=(demo?'<small>PRØVE · '+(k===4?'10 minutter':'Ingen gevinst eller pause')+'</small>':'')+'<div class="big a'+k+'">'+symbol+'</div><h1>'+title+'</h1><section id="bodytext"></section><div id="actions"></div>';
+bodytext.innerHTML='<p>'+task+'</p>';actions.innerHTML=btn('Færdig','finish()');
+if(k===2)bodytext.innerHTML='<div class="paper">BØDE NR. '+String(Number(s.n)||1).padStart(4,'0')+'<hr>'+task.replace(' • ','<hr>')+'</div>';
+if(k===4)bodytext.innerHTML+='<small>Gælder i 10 minutter · Brud koster én frivillig slurk.</small>';
+if(k===6){bodytext.innerText='Vælg en makker, før I ser duellen.';actions.innerHTML=btn('Vi er klar','revealDuel()');window.revealDuel=()=>{if(!demo&&parent!==window)parent.postMessage({fest27:6,task,voiceOnly:true},'*');bodytext.innerText=task;actions.innerHTML=btn('Færdig','finish()');clickFx()}}
+if(k===1||k===8)actions.innerHTML=btn('Start 30 sek.','countdown(this)')+' '+actions.innerHTML;
+if(k===3){if(tracks.length){if(!songBag.length)songBag=tracks.slice();let file=pick(songBag);songBag.splice(songBag.indexOf(file),1);window.playClip=()=>{stopSong();audio=new Audio(URL.createObjectURL(file));audio.onplaying=()=>{clearTimeout(clip);clip=setTimeout(stopSong,5000)};audio.play().catch(()=>note('Kan ikke afspille filen. Få en gæst til at nynne.'))};window.answer=()=>{stopSong();bodytext.innerText=file.name.replace(/\.[^.]+$/,'');actions.innerHTML=btn('Rigtigt','score(true)')+' '+btn('Forkert','score(false)')};actions.innerHTML=btn('Spil 5 sek.','playClip()')+' '+btn('Vis titel','answer()')}
+else{bodytext.innerHTML+='<p>Gæsten til venstre nynner en sang i fem sekunder.</p>';actions.innerHTML=btn('Rigtigt','score(true)')+' '+btn('Forkert','score(false)')}}
+tick();if(!demo)expiry=setTimeout(finish,[25000,90000,30000,150000,20000,24000,150000,60000,85000][k])}
+function countdown(b){if(!demo&&s.last===8)light(8);b.outerHTML='<strong id="timer" data-end="'+(Date.now()+30000)+'">00:30</strong>';let id=seq;setTimeout(()=>{if(seq===id){clickFx();note('Tiden er gået!')}},30000)}
+function score(ok){bodytext.innerText=ok?'Rigtigt! Du må dele én slurk ud.':'Forkert! Tag selv én slurk.';actions.innerHTML=btn('Færdig','finish()')}
+function stopSong(){clearTimeout(clip);if(audio){audio.pause();URL.revokeObjectURL(audio.src);audio=null}}
+songs.onchange=()=>{tracks=Array.from(songs.files);songBag=[];count.innerText=tracks.length+' sange valgt'};
+tests.innerHTML=rows.map(([a,b],i)=>btn(a+' '+b,'start('+i+')')).join('');
+spark(65);if(s.round&&left(s.next)){busy=true;slots(true)}else{finish();if(s.pending)show(...s.pending)}setInterval(tick,250);
+</script></html>
