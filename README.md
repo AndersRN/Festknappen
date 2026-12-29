@@ -1,6 +1,6 @@
 # Festknappen
 
-**Version 1 beta** · [Tilføj i HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=AndersRN&repository=Festknappen&category=plugin) · [Hent ZIP](https://github.com/AndersRN/Festknappen/archive/refs/heads/main.zip)
+**Version 1 beta** · [Tilføj i HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=AndersRN&repository=Festknappen&category=plugin) · [Hent spillet som ZIP](https://github.com/AndersRN/Festknappen/archive/refs/heads/main.zip) · [Hent de otte videoer med lyd](https://github.com/AndersRN/Festknappen/releases/download/v1.0.0-beta.1/Festknappen-videoer-v1.zip)
 
 Et dansk festspil til Home Assistant. Sæt en skærm frem, og lad gæsterne trykke på den røde knap. Måske skal de holde en nytårstale, udfordre en makker eller indføre en ny lov for hele selskabet.
 
@@ -8,7 +8,7 @@ Spillet virker uden ekstra enheder, scripts eller mediefiler. Du kan tilføje ly
 
 ## Prøv spillet i browseren
 
-Hent ZIP-filen ovenfor, og pak den ud. Åbn `index.html` for at spille eller `demo.html` for at prøve editoren med fiktive enheder. Vælg **Vært** for at prøve et bestemt spil uden at bruge præmier eller aktivere enheder.
+Vælg **Hent spillet som ZIP** ovenfor, og pak spillet ud. Åbn `index.html` for at spille eller `demo.html` for at prøve editoren med fiktive enheder. Vælg **Vært** for at prøve et bestemt spil uden at bruge præmier eller aktivere enheder.
 
 ## Installer i Home Assistant
 
@@ -21,7 +21,7 @@ Hent ZIP-filen ovenfor, og pak den ud. Åbn `index.html` for at spille eller `de
 <details>
 <summary>Manuel installation uden HACS</summary>
 
-1. Pak ZIP-filen ud, og kopiér `dist/Festknappen.js` til `/config/www/Festknappen.js`. Genstart Home Assistant, hvis du lige har oprettet mappen `www`.
+1. Hent og udpak spillets ZIP-fil, og kopiér `dist/Festknappen.js` til `/config/www/Festknappen.js`. Genstart Home Assistant, hvis du lige har oprettet mappen `www`.
 2. Gå til **Indstillinger → Dashboards → ⋮ → Ressourcer**, og tilføj `/local/Festknappen.js?v=1.0.0-beta.1` som JavaScript-modul. Du skal muligvis slå avanceret tilstand til.
 3. Genindlæs browseren, og vælg **Tilføj kort → Festknappen**. Korttypen er `custom:festknappen-card`.
 
@@ -61,7 +61,12 @@ Start med at gemme kortet uden enheder. Tilføj derefter én funktion ad gangen.
 
 ### Video og musik
 
-MP4-filer følger ikke med kortet. Hvis du har egne klip, skal du bruge filnavnene i tabellen og vælge **Brug MP4-klip fra mediemappen** under **TV og lyd**.
+[Hent videopakken med lyd (ZIP, 46 MB)](https://github.com/AndersRN/Festknappen/releases/download/v1.0.0-beta.1/Festknappen-videoer-v1.zip). Den er valgfri og hentes separat fra HACS. Du kan også bruge dine egne klip med filnavnene og varighederne i spiltabellen.
+
+1. Pak ZIP-filen ud. Den indeholder otte MP4-filer.
+2. Læg filerne direkte i `/media/festfilm/` i Home Assistant, eller upload dem til roden af den lokale mediemappe. Behold filnavnene.
+3. Åbn kortets editor, vælg dit TV under **TV og lyd → Videoafspiller**, og slå **Brug MP4-klip fra mediemappen** til.
+4. Vælg den sti nedenfor, der passer til placeringen. Gem kortet, og prøv **Test film med musikpause**.
 
 | Placering i Home Assistant | Værdi i feltet **Mappe til video** |
 | --- | --- |
