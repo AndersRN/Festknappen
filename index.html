@@ -31,7 +31,6 @@ main:has(section){gap:1.2vmin}main:has(section) .big{font-size:10vmin}main:has(s
 <header><span>✦ FESTKNAPPEN</span><button onclick="settings.showModal()">Vært ⚙</button></header>
 <main id="stage"></main><footer id="law"></footer><aside hidden id="msg"></aside>
 <dialog id="settings"><b>Værtsmenu</b><p id="stats"></p><button onclick="settings.close()">Tilbage</button> <button onclick="document.documentElement.requestFullscreen?.().catch(()=>note('Brug F11 til fuld skærm'))">Fuld skærm</button>
-<p>Vælg lokale lydfiler med sangens titel som filnavn. Ellers nynner en gæst. Filerne bliver på enheden.</p><input type=file multiple accept="audio/*" id="songs"><p id="count"></p>
 <label><input id="sound" type="checkbox" checked> Lydeffekter</label>
 <p>Prøv et udfald uden at ændre festen</p><div id="tests"></div>
 <button onclick="finish()">Afslut runde / vis knap</button><button onclick="if(confirm('Slet pausen, loven, historikken og alle gevinster, og fyld lageret op?')){s={};save();finish()}">Nulstil festen</button></dialog>
@@ -41,14 +40,14 @@ const rows=[
 ['🥂','Fællesskål',16,'Skål med den, du har kendt i kortest tid.|Du har ti sekunder til at udbringe en skål for noget, du håber sker i 2027.|Skål med én, du endnu ikke har talt med i aften.|Alle rejser sig. Skål for en beslutning fra 2026, der viste sig at være overraskende god!|Skål for den, der har haft længst til festen.'],
 ['🎲','Udfordring',18,'Hold en nytårstale uden at sige »jeg«.|Sælg en serviet til selskabet som årets vigtigste opfindelse.|Efterlign en gæst, indtil nogen gætter hvem.|Fortæl to sandheder og én løgn om dit 2026.|Få nogen til at grine på 30 sekunder.|Hold en takketale for prisen som årets bedste til at sætte ting i opvaskeren.|Forklar dit arbejde til en femårig.|Giv en vejrmelding for stemningen i stuen.|Kommentér den næste skål som en sportsfinale.|Vis dit 2026 med tre ansigtsudtryk.'],
 ['🚨','Festpolitiet',14,'Ulovlig omgang med festknappen • 1 shot tequila eller 10 sekunders luftguitar|Parkering på dansegulvet • 2 slurke øl eller 2 dansetrin|Manglende blink ved vending • 1 slurk eller en catwalk gennem stuen|Grov forsømmelse af dansegulvet • 20 sekunders solodans|Overdreven selvhøjtidelighed • Fortæl en pinlig historie|Mistænkeligt godt humør • Del tre komplimenter ud'],
-['🎵','Gæt en sang',12,'Du, der trykkede, gætter titlen. Rigtigt gæt giver dig lov til at dele én slurk ud. Gætter du forkert, tager du selv én.'],
+null, // ID 3 er reserveret af hensyn til gemte spil og scripts.
 ['📜','Den nye lov',10,'Alle skal tiltales med titel og efternavn.|Ingen må sige »ja« eller »nej«.|Man skal skåle, før man siger »2027«.|Alle spørgsmål skal afsluttes med »Deres Majestæt«.|Det er forbudt at pege med en finger. Brug albuen.|Alle skal sige »skift«, når de er færdige med at tale.'],
 ['🔮','Spåkuglen',10,'I marts vil du kalde et impulskøb til 2.000 kroner for en investering.|Til sommer bliver du fanget på et gruppefoto midt i en meget ambitiøs dans.|Din største sportspræstation i 2027 bliver at nå en bus, der alligevel venter.|Du finder indre ro i 2027. Den ligger i en jakkelomme sammen med en gammel kvittering.|I februar opretter du en gruppechat. Den bliver straks slået på lydløs.'],
 ['⚔️','Duellen',10,'Sten, saks, papir. Først til tre sejre!|Luk øjnene, og sig stop efter 30 sekunder. En gæst tager tid. Tættest på vinder.|Nævn på skift europæiske hovedstæder. Første gentagelse eller fem sekunders stilhed taber.|Se hinanden i øjnene. Første grin taber.|Nævn på skift noget fra nytårsbordet uden at kigge. Første fejl taber.'],
 ['777','Jackpot',15,'Du har tre forsøg på den enarmede tyveknægt!'],
 ['🪩','Dansegulvet kalder',5,'Vent på musikken og start timeren! Den, der trykkede, viser det første trin. Resten kopierer i 30 sekunder.']
 ],colors=['#744010','#452776','#69203b','#163d65','#734220','#502483','#183e53','#926415','#693475'];
-let s={},demo=false,busy=false,seq=0,ctx,audio,expiry,tip,clip,last=-1,tracks=[],songBag=[];
+let s={},demo=false,busy=false,seq=0,ctx,expiry,tip;
 try{s=JSON.parse(localStorage.festknappenV7||'{}')}catch{}
 function remaining(i){return i===3?6-(s.usedB??(s.bomb?1:0)):2-(s.usedC||0)}
 function available(i){return demo?(i===3?6:2)-round.history.filter(v=>v.i===i).length:remaining(i)}
@@ -58,8 +57,9 @@ function note(t){msg.innerText=t;msg.hidden=false;clearTimeout(tip);tip=setTimeo
 function clickFx(f=650){if(!sound.checked)return;try{ctx??=new AudioContext();ctx.resume();let a=ctx.createOscillator(),g=ctx.createGain();a.type='triangle';a.frequency.value=f;a.frequency.exponentialRampToValueAtTime(80,ctx.currentTime+.09);g.gain.value=.12;g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.1);a.connect(g).connect(ctx.destination);a.start();a.stop(ctx.currentTime+.11)}catch{}}
 function spark(n,fast=false){while(n--){let e=document.createElement('i'),d=fast?1+Math.random()*2:7+Math.random()*15;e.style.cssText='left:'+Math.random()*100+'%;width:'+(fast?9:Math.random()*4+1)+'px;height:'+(fast?16:3)+'px;animation-duration:'+d+'s;animation-delay:'+(-Math.random()*d)+'s;opacity:'+(fast?1:Math.random()*.65)+';'+(fast?'border-radius:0;background:hsl('+Math.random()*60+'deg 95% 68%)':'');document.body.append(e);if(fast)setTimeout(()=>e.remove(),4000)}}
 const pick=a=>a[Math.floor(Math.random()*a.length)],time=t=>[Math.floor(t/60),t%60].map(x=>String(x).padStart(2,'0')).join(':'),left=t=>Math.max(0,Math.ceil(((t||0)-Date.now())/1000)),btn=(t,fn)=>'<button onclick="'+fn+'">'+t+'</button>';
-function draw(){if(!s.won&&s.last!==7&&Math.random()<jackpotChance)return 7;let options=rows.map((r,i)=>i).filter(i=>i!==s.last&&i!==7&&!(i===4&&left(s.until)));let w=Math.random()*options.reduce((a,i)=>a+rows[i][2],0);return options.find(i=>(w-=rows[i][2])<0)??0}
-function finish(){if(s.round&&!demo){delete s.round;save()}settings.close();seq++;busy=false;demo=false;clearTimeout(expiry);stopSong();document.body.style.removeProperty('--glow');stage.innerHTML='<div id="ring"><div id="rim"><button id="press" onclick="start()">TRYK<span>På eget ansvar</span></button></div><div id="clock"></div></div>';tick()}
+const activeIds=rows.flatMap((row,i)=>row?[i]:[]);
+function draw(){if(!s.won&&s.last!==7&&Math.random()<jackpotChance)return 7;let options=activeIds.filter(i=>i!==s.last&&i!==7&&!(i===4&&left(s.until)));let w=Math.random()*options.reduce((a,i)=>a+rows[i][2],0);return options.find(i=>(w-=rows[i][2])<0)??0}
+function finish(){if(s.round&&!demo){delete s.round;save()}settings.close();seq++;busy=false;demo=false;clearTimeout(expiry);document.body.style.removeProperty('--glow');stage.innerHTML='<div id="ring"><div id="rim"><button id="press" onclick="start()">TRYK<span>På eget ansvar</span></button></div><div id="clock"></div></div>';tick()}
 function tick(){
 let t=left(s.next),l=left(s.until);if(!busy){ring.className=t?'lock':'';ring.style.setProperty('--p',(t?100*(1-t/pauseSec):100)+'%');clock.innerText=t?time(t):''}
 if(s.until&&!l){delete s.until;save();note('Loven er ophævet!');clickFx()}
@@ -67,11 +67,12 @@ law.innerText=l?'📜 '+s.rule+' · Brud = 1 slurk · '+time(l):busy?'Alle slurk
 stats.innerText=(s.n||0)+' tryk · Jackpot '+(s.won?'vundet':'ledig')+' · '+time(t)+' · Bordbomber '+remaining(3)+'/6 · Konfettirør '+remaining(6)+'/2';
 let timer=document.getElementById('timer');if(timer)timer.innerText=time(left(+timer.dataset.end))}
 async function start(test){
+if(test!==undefined&&!activeIds.includes(test))return;
 if(test!==undefined&&s.round)return note('Afslut jackpotrunden først.');if(test===undefined&&(busy||left(s.next)))return note(pick(['Slap nu af, makker.','Din ansøgning er afvist.','Festknappen er på overenskomstmæssig pause.','Tålmodighed er en dyd.']));
 finish();busy=true;demo=test!==undefined;const id=seq,k=demo?test:draw(),[symbol,title,,pool]=rows[k],items=pool.split('|');let bag=(s['b'+k]||[]).filter(v=>items.includes(v));if(!bag.length)bag=items.slice();let task=pick(demo?items:bag);
 if(!demo){s['b'+k]=bag.filter(x=>x!==task);s.last=k;s.next=Date.now()+pauseSec*1000;s.n=(s.n||0)+1;if(k===4){s.until=0}s.pending=[k,task];save();light(9)}
 clickFx();stage.innerHTML='<small>✦ &nbsp; LYKKEN DREJER &nbsp; ✦</small><div class="big" id="reel"></div>';tick();
-for(let j=0;j<24;j++){if(id!==seq)return;reel.innerText=Array.from({length:3},()=>pick(rows)[0].replace('777','7️⃣')).join(' ');clickFx(450+j*12);await new Promise(r=>setTimeout(r,demo?45:65+j*j*.77))}
+for(let j=0;j<24;j++){if(id!==seq)return;reel.innerText=Array.from({length:3},()=>rows[pick(activeIds)][0].replace('777','7️⃣')).join(' ');clickFx(450+j*12);await new Promise(r=>setTimeout(r,demo?45:65+j*j*.77))}
 if(id===seq)show(k,task)}
 
 const prizes=[
@@ -124,13 +125,9 @@ if(k===2)bodytext.innerHTML='<div class="paper">BØDE NR. '+String(Number(s.n)||
 if(k===4)bodytext.innerHTML+='<small>Gælder i 10 minutter · Brud koster én frivillig slurk.</small>';
 if(k===6){bodytext.innerText='Vælg en makker, før I ser duellen.';actions.innerHTML=btn('Vi er klar','revealDuel()');window.revealDuel=()=>{if(!demo&&parent!==window)parent.postMessage({fest27:6,task,voiceOnly:true},'*');bodytext.innerText=task;actions.innerHTML=btn('Færdig','finish()');clickFx()}}
 if(k===1||k===8)actions.innerHTML=btn('Start 30 sek.','countdown(this)')+' '+actions.innerHTML;
-if(k===3){if(tracks.length){if(!songBag.length)songBag=tracks.slice();let file=pick(songBag);songBag.splice(songBag.indexOf(file),1);window.playClip=()=>{stopSong();audio=new Audio(URL.createObjectURL(file));audio.onplaying=()=>{clearTimeout(clip);clip=setTimeout(stopSong,5000)};audio.play().catch(()=>note('Kan ikke afspille filen. Få en gæst til at nynne.'))};window.answer=()=>{stopSong();bodytext.innerText=file.name.replace(/\.[^.]+$/,'');actions.innerHTML=btn('Rigtigt','score(true)')+' '+btn('Forkert','score(false)')};actions.innerHTML=btn('Spil 5 sek.','playClip()')+' '+btn('Vis titel','answer()')}
-else{bodytext.innerHTML+='<p>Gæsten til venstre nynner en sang i fem sekunder.</p>';actions.innerHTML=btn('Rigtigt','score(true)')+' '+btn('Forkert','score(false)')}}
 tick();if(!demo)expiry=setTimeout(finish,[25000,90000,30000,150000,20000,24000,150000,60000,85000][k])}
 function countdown(b){if(!demo&&s.last===8)light(8);b.outerHTML='<strong id="timer" data-end="'+(Date.now()+30000)+'">00:30</strong>';let id=seq;setTimeout(()=>{if(seq===id){clickFx();note('Tiden er gået!')}},30000)}
-function score(ok){bodytext.innerText=ok?'Rigtigt! Du må dele én slurk ud.':'Forkert! Tag selv én slurk.';actions.innerHTML=btn('Færdig','finish()')}
-function stopSong(){clearTimeout(clip);if(audio){audio.pause();URL.revokeObjectURL(audio.src);audio=null}}
-songs.onchange=()=>{tracks=Array.from(songs.files);songBag=[];count.innerText=tracks.length+' sange valgt'};
-tests.innerHTML=rows.map(([a,b],i)=>btn(a+' '+b,'start('+i+')')).join('');
+tests.innerHTML=activeIds.map(i=>btn(rows[i][0]+' '+rows[i][1],'start('+i+')')).join('');
+if(s.pending?.[0]===3){delete s.pending;delete s.next;save()}
 spark(65);if(s.round&&left(s.next)){busy=true;slots(true)}else{finish();if(s.pending)show(...s.pending)}setInterval(tick,250);
 </script></html>

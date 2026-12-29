@@ -1,8 +1,8 @@
-// Festknappen 7.0.0-beta.1 — the build embeds index.html here.
+// Festknappen 1.0.0-beta.1 — the build embeds index.html here.
 const game = __GAME__;
 const defaults={name:'Festknappen',minutes:5,chance:15,level:70,delay:5,startup:2,folder:'media-source://media_source/local/festfilm/',lang:'da-DK'};
-const films=['Faellesskaal','Udfordring','Festpolitiet','Gaet-en-sang','Den-nye-lov','Spaakuglen','Duellen','Jackpot','Dansegulvet'];
-const durations=[5,6,8,5,7,8,6,10,5];
+const films=['Faellesskaal','Udfordring','Festpolitiet',null,'Den-nye-lov','Spaakuglen','Duellen','Jackpot','Dansegulvet'];
+const durations=[5,6,8,0,7,8,6,10,5];
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,Number(v)||0));
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -152,7 +152,7 @@ class Festknappen extends HTMLElement {
  result=e=>{
   if(!this.f||this.preview||!this.h||e.source!==this.f.contentWindow)return;
   const i=e.data?.fest27,t=e.data?.task;
-  if(!Number.isInteger(i)||i<0||i>10||typeof t!=='string')return;
+  if(!Number.isInteger(i)||i<0||i===3||i>10||typeof t!=='string')return;
   const c=this.cfg,card=this;
   const h={get states(){return card.h.states},get services(){return card.h.services},callService:(...args)=>card.h.callService(...args)};
   const fail=err=>{console.warn('Festknappen',err);this.f.contentWindow?.note?.('Tjek enheden i Home Assistant')};
@@ -165,4 +165,4 @@ class Festknappen extends HTMLElement {
 if(!customElements.get('festknappen-editor'))customElements.define('festknappen-editor',FestEditor);
 if(!customElements.get('festknappen-card'))customElements.define('festknappen-card',Festknappen);
 window.customCards=window.customCards||[];
-if(!window.customCards.some(x=>x.type==='festknappen-card'))window.customCards.push({type:'festknappen-card',name:'Festknappen',description:'Ni festspil med valgfrit lys, video og oplæsning.',preview:true});
+if(!window.customCards.some(x=>x.type==='festknappen-card'))window.customCards.push({type:'festknappen-card',name:'Festknappen',description:'Otte festspil med valgfrit lys, video og oplæsning.',preview:true});

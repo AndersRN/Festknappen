@@ -1,8 +1,8 @@
 # Festknappen
 
-Et dansk nytårsspil til Home Assistant. Tryk på den røde knap, og træk en udfordring, en duel, en ny lov eller et af seks andre festindslag. Et tryk låser normalt knappen i fem minutter. En lov gælder i ti minutter, selv om næste gæst trækker noget andet.
+Et dansk nytårsspil til Home Assistant. Tryk på den røde knap, og træk en udfordring, en duel, en ny lov eller et af fem andre festindslag. Et tryk låser normalt knappen i fem minutter. En lov gælder i ti minutter, selv om næste gæst trækker noget andet.
 
-**v7 beta** · [Download ZIP](https://github.com/AndersRN/Festknappen/archive/refs/heads/main.zip) · [Tilføj i HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=AndersRN&repository=Festknappen&category=plugin)
+**Version 1 beta** · [Download ZIP](https://github.com/AndersRN/Festknappen/archive/refs/heads/main.zip) · [Tilføj i HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=AndersRN&repository=Festknappen&category=plugin)
 
 ## Prøv uden Home Assistant
 
@@ -21,12 +21,12 @@ Vælg én metode. Kortet kræver ingen scripts, hvis du vælger enhederne direkt
 ### Manuelt fra ZIP
 
 1. Kopiér `dist/Festknappen.js` til `/config/www/Festknappen.js`. Hvis du lige har oprettet www, genstart Home Assistant.
-2. Under Indstillinger → Dashboards → ⋮ → Ressourcer tilføjes `/local/Festknappen.js?v=7` som JavaScript-modul. Ressourcer kan kræve avanceret tilstand.
+2. Under Indstillinger → Dashboards → ⋮ → Ressourcer tilføjes `/local/Festknappen.js?v=1.0.0-beta.1` som JavaScript-modul. Ressourcer kan kræve avanceret tilstand.
 3. Genindlæs siden og vælg Tilføj kort → Festknappen. Den tekniske korttype er `custom:festknappen-card`.
 
-### Allerede på v6?
+### Bruger du den gamle scriptbaserede udgave?
 
-Behold den gamle ressource og opret en separat visning. Vælg dine hidtidige lys- og TV-scripts i editoren. Scriptet har forrang for direkte styring på sit område. Spilstatus er adskilt fra v6. Vælg kun én aktiv skærm til festen.
+Behold den gamle ressource og opret en separat visning. Vælg dine hidtidige lys- og TV-scripts i editoren. Scriptet har forrang for direkte styring på sit område. Spilstatus er adskilt fra den gamle scriptbaserede udgave. Vælg kun én aktiv skærm til festen.
 
 ## Indstillinger
 
@@ -41,11 +41,10 @@ Alle enheder er valgfrie. Start med et rent spil og tilføj et område ad gangen
 
 Lys med farvestyring får farver. Øvrige lamper bruger de funktioner, de oplyser, herunder dæmpning eller tænd/sluk. Ved direkte styring kræves scene.create og scene.turn_on. Kortet gemmer en midlertidig scene og forsøger at gendanne den. Hold dashboardet åbent under effekter. Lukning, dvale og tab af forbindelse kan afbryde gendannelse og musik. Egne scripts anbefales, hvis effekterne skal kunne fortsætte uden skærmen.
 
-**Video er valgfrit.** Tilføj selv MP4-filer i /media/festfilm eller vælg en anden mappe. Film ligger separat fra HACS-kortet. Lad video være slået fra, hvis du ingen film har. Standardnavne og længder i sekunder er Faellesskaal.mp4 (5), Udfordring.mp4 (6), Festpolitiet.mp4 (8), Gaet-en-sang.mp4 (5), Den-nye-lov.mp4 (7), Spaakuglen.mp4 (8), Duellen.mp4 (6), Jackpot.mp4 (10) og Dansegulvet.mp4 (5). Jackpotfilmen starter kun ved 777. Musik, der spillede før videoen, forsøges genoptaget efter fem sekunder. Timing afhænger af TV-status og ellers den valgte opstartstid. Hvis en lang oplæsning overlapper, forlæng forsinkelsen. Undgå at bruge Cast-skærmen som TTS-modtager.
+**Video er valgfrit.** Tilføj selv MP4-filer i /media/festfilm eller vælg en anden mappe. Film ligger separat fra HACS-kortet. Lad video være slået fra, hvis du ingen film har. Standardnavne og længder i sekunder er Faellesskaal.mp4 (5), Udfordring.mp4 (6), Festpolitiet.mp4 (8), Den-nye-lov.mp4 (7), Spaakuglen.mp4 (8), Duellen.mp4 (6), Jackpot.mp4 (10) og Dansegulvet.mp4 (5). Jackpotfilmen starter kun ved 777. Musik, der spillede før videoen, forsøges genoptaget efter fem sekunder. Timing afhænger af TV-status og ellers den valgte opstartstid. Hvis en lang oplæsning overlapper, forlæng forsinkelsen. Undgå at bruge Cast-skærmen som TTS-modtager.
 
-**Spillets tilstand** gemmes lokalt i browseren. Værtsmenuen er ulåst. Præmier og timer synkroniseres ikke mellem enheder. Jackpotspillet kan vælges med standardchancen 15 %, når det ikke var sidste træk og guldgaven er ledig. Tre spin pr. runde. Der er én guldgave, seks bordbomber og to konfettirør. Nulstil i værtsmenuen før en ny fest. Egne sangfiler vælges på enheden. Ved cloud-TTS sendes oplæsningsteksten til din valgte udbyder.
+**Spillets tilstand** gemmes lokalt i browseren. Værtsmenuen er ulåst. Præmier og timer synkroniseres ikke mellem enheder. Jackpotspillet kan vælges med standardchancen 15 %, når det ikke var sidste træk og guldgaven er ledig. Tre spin pr. runde. Der er én guldgave, seks bordbomber og to konfettirør. Nulstil i værtsmenuen før en ny fest. Ved cloud-TTS sendes oplæsningsteksten til din valgte udbyder.
 
 ## Udvikling
 
 Redigér spillet i index.html og integrationen i src/card.js. Kør `node build.cjs` efter ændringer, så dist/Festknappen.js følger med. Ingen npm-pakker kræves. Betaversion testet i Chrome med simulerede Home Assistant-kald. Fysisk Cast, HACS og enhedsunderstøttelse skal verificeres på din installation.
-
