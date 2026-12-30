@@ -31,6 +31,8 @@ Brug kun én installationsmetode, så kortet registreres én gang.
 
 ## Sådan spiller I
 
+Der er 85 indslag fordelt på 14 fællesskåle, 16 udfordringer, 12 bøder, 15 love, 22 spådomme og 6 dueller. Derudover kan I trække Jackpot.
+
 Efter hvert tryk tæller knappen ned i fem minutter som standard. Alle drikke er valgfrie, og alkoholfrit tæller også.
 
 | Spil | Hvad sker der? | Valgfri videofil | Varighed |
