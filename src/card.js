@@ -1,14 +1,14 @@
-// Festknappen 1.0.0-beta.1 — the build embeds index.html here.
+// Festknappen 1.0.0-beta.2 — the build embeds index.html here.
 const game = __GAME__;
 const defaults={name:'Festknappen',minutes:5,chance:15,level:70,delay:5,startup:2,folder:'media-source://media_source/local/festfilm/',lang:'da-DK'};
-const films=['Faellesskaal','Udfordring','Festpolitiet',null,'Den-nye-lov','Spaakuglen','Duellen','Jackpot','Dansegulvet'];
-const durations=[5,6,8,0,7,8,6,10,5];
+const films=['Faellesskaal','Udfordring','Festpolitiet',null,'Den-nye-lov','Spaakuglen','Duellen','Jackpot'];
+const durations=[5,6,8,0,7,8,6,10];
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 const clamp=(v,min,max)=>Math.min(max,Math.max(min,Number(v)||0));
 const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
 const valid=(s,domain)=>typeof s==='string'&&s.startsWith(domain+'.')&&/^[a-z0-9_]+\.[a-z0-9_]+$/.test(s)&&s!==domain+'.all';
 const controls=[
- ['Spillet','Giv knappen et navn. Kortet virker også uden enheder.',['name','Festens navn'],['minutes','Pause i minutter',1,60],['chance','Jackpotchance i procent',0,100],['sound','Lyde på skærmen','bool']],
+ ['Spillet','Giv knappen et navn. Kortet virker også uden enheder.',['name','Festens navn'],['host_pin','Værtskode (4 cifre)','pin'],['minutes','Pause i minutter',1,60],['chance','Jackpotchance i procent',0,100],['sound','Lyde på skærmen','bool']],
  ['Belysning','Vælg gruppe A og eventuelt B til dueller. Et valgt lysscript har forrang.',['a','Gruppe A','light',true],['b','Gruppe B','light',true],['level','Lysstyrke i procent',5,100],['effekt','Brug eksisterende lysscript','script'],['test','Test lys','button']],
  ['TV og lyd','Vælg kun de funktioner, du bruger. Et TV-script overtager hele denne del.',['tv','Eksisterende TV-script','script'],['screen','Videoafspiller','media_player'],['video','Brug MP4-klip fra mediemappen','bool'],['folder','Mappe til video'],['startup','Opstartstid i sekunder',0,10],['speaker','Højttaler til oplæsning','media_player'],['voice','Tekst til tale','tts'],['lang','Sprog til oplæsning'],['music','Musik, der skal på pause','media_player'],['delay','Genoptag efter antal sekunder',0,30],['say','Test oplæsning','button'],['film','Test film med musikpause','button']],
  ['Google Cast','Gem først kortet. Vælg derefter en Cast-skærm og stierne til det gemte dashboard. Kræver HTTPS og administratorrettigheder.',['hub','Skærm til spillet','media_player'],['dashboard','Dashboardsti'],['view','Visningssti'],['cast','Vis gemt dashboard','button']]
@@ -22,15 +22,14 @@ async function lights(h,c,i,test=false){
  const scene='festknappen_'+Math.random().toString(36).slice(2);
  await call(h,'scene','create',{scene_id:scene,snapshot_entities:ids});
  const gold=[255,167,47],red=[249,32,36],blue=[29,80,252],violet=[165,41,251];
- const colors=[gold,violet,red,blue,[255,128,26],violet,red,gold,[255,35,135],gold,gold];
+ const colors=[gold,violet,red,blue,[255,128,26],violet,red,gold,null,gold,gold];
  try{
-  const steps=test?1:({2:4,5:4,8:15,10:3}[i]||1);
+  const steps=test?1:({2:4,5:4,10:3}[i]||1);
   for(let n=0;n<steps;n++){
    const outcomes=await Promise.allSettled(ids.map(async(id,j)=>{
     const attr=h.states[id]?.attributes||{}, modes=attr.supported_color_modes||[];
     let rgb=colors[i],pct=clamp(c.level,5,100);
     if(i===2||i===6)rgb=((c.b||[]).includes(id)!==Boolean(n%2))?blue:red;
-    if(i===8)rgb=colors[[8,3,1,7][(n+j)%4]];
     if(i===10&&j>Math.floor(n*ids.length/3)&&n<2)return;
     if(i===5&&n%2)pct=Math.ceil(pct/2);
     const data={entity_id:id};
@@ -40,7 +39,7 @@ async function lights(h,c,i,test=false){
     await call(h,'light','turn_on',data)
    }));
    if(outcomes.some(x=>x.status==='rejected'))throw Error('En lampe svarede ikke.');
-   await delay(test?3000:({2:1650,5:2100,8:2000,9:3600,10:520}[i]||6000))
+   await delay(test?3000:({2:1650,5:2100,9:3600,10:520}[i]||6000))
   }
  }finally{
   await call(h,'scene','turn_on',{entity_id:'scene.'+scene});
@@ -53,7 +52,7 @@ async function speak(h,c,text){
 }
 async function media(h,c,i,text,test=false){
  if(valid(c.tv,'script'))return script(h,c.tv,i,text);
- const video=c.video&&valid(c.screen,'media_player'),say=i!==8&&c.voice&&c.speaker;
+ const video=c.video&&valid(c.screen,'media_player'),say=c.voice&&c.speaker;
  if(!video&&!say){if(test)throw Error('Vælg video eller oplæsning.');return}
  if(test&&!video)throw Error('Vælg en afspiller og aktivér MP4-klip.');
  const m=c.music,state=h.states[m],source=state?.attributes.source;
@@ -93,6 +92,18 @@ class FestEditor extends HTMLElement{
    const d=document.createElement('details');d.open=name==='Spillet';d.innerHTML='<summary>'+name+'</summary><p>'+help+'</p>';root.append(d)
    for(const [key,title,kind,max] of fields){
     const l=document.createElement('label');l.textContent=title;d.append(l);
+    if(kind==='pin'){
+     const input=document.createElement('input'),help=document.createElement('small');
+     input.type='password';input.inputMode='numeric';input.autocomplete='new-password';input.maxLength=4;
+     input.placeholder='Tomt felt skjuler Vært';input.pattern='[0-9]{4}';
+     input.value=String(c[key]??'');l.append(input);d.append(help);
+     const update=()=>{
+      const v=input.value;
+      help.textContent=v&&!/^[0-9]{4}$/.test(v)?'Indtast præcis fire cifre. Ellers skjules Vært.':'Tom kode skjuler Vært på festskærmen. Brug en unik festkode. Den gemmes læsbart i dashboardet.';
+     };
+     input.oninput=()=>{input.value=input.value.replace(/[^0-9]/g,'');update();this.change(key,input.value)};
+     update();continue
+    }
     if(kind==='button'){
      const b=document.createElement('button'),o=document.createElement('output');b.type='button';b.textContent=title;l.replaceWith(b,o)
      b.onclick=async()=>{b.disabled=true;o.textContent='Sender …';try{
@@ -143,6 +154,7 @@ class Festknappen extends HTMLElement {
    this.append(this.f)
   }
   const doc=game.replace('✦ FESTKNAPPEN',()=> '✦ '+safe((c.name||defaults.name).slice(0,30)))
+   .replace('const hostPin=null;',()=> 'const hostPin='+JSON.stringify(/^[0-9]{4}$/.test(String(c.host_pin??''))?String(c.host_pin):this.preview?null:'')+';')
    .replace('pauseSec=300','pauseSec='+Math.round(clamp(c.minutes,1,60)*60))
    .replace('jackpotChance=0.15','jackpotChance='+clamp(c.chance,0,100)/100)
    .replace('id="sound" type="checkbox" checked','id="sound" type="checkbox"'+(c.sound===false?'':' checked'))
@@ -152,12 +164,12 @@ class Festknappen extends HTMLElement {
  result=e=>{
   if(!this.f||this.preview||!this.h||e.source!==this.f.contentWindow)return;
   const i=e.data?.fest27,t=e.data?.task;
-  if(!Number.isInteger(i)||i<0||i===3||i>10||typeof t!=='string')return;
+  if(!Number.isInteger(i)||i<0||i===3||i===8||i>10||typeof t!=='string')return;
   const c=this.cfg,card=this;
   const h={get states(){return card.h.states},get services(){return card.h.services},callService:(...args)=>card.h.callService(...args)};
   const fail=err=>{console.warn('Festknappen',err);this.f.contentWindow?.note?.('Tjek enheden i Home Assistant')};
-  if(!e.data.voiceOnly&&!(i===8&&t))this.queue=(this.queue||Promise.resolve()).then(()=>lights(h,c,i)).catch(fail);
-  if(i<=8&&t&&(i!==6||e.data.voiceOnly)&&!this.playing){
+  if(!e.data.voiceOnly)this.queue=(this.queue||Promise.resolve()).then(()=>lights(h,c,i)).catch(fail);
+  if(i<=7&&t&&(i!==6||e.data.voiceOnly)&&!this.playing){
    this.playing=true;media(h,c,i,t).catch(fail).finally(()=>this.playing=false)
   }
  }
@@ -165,4 +177,4 @@ class Festknappen extends HTMLElement {
 if(!customElements.get('festknappen-editor'))customElements.define('festknappen-editor',FestEditor);
 if(!customElements.get('festknappen-card'))customElements.define('festknappen-card',Festknappen);
 window.customCards=window.customCards||[];
-if(!window.customCards.some(x=>x.type==='festknappen-card'))window.customCards.push({type:'festknappen-card',name:'Festknappen',description:'Otte festspil med valgfrit lys, video og oplæsning.',preview:true});
+if(!window.customCards.some(x=>x.type==='festknappen-card'))window.customCards.push({type:'festknappen-card',name:'Festknappen',description:'Syv festspil med valgfrit lys, video og oplæsning.',preview:true});

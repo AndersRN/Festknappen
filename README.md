@@ -1,6 +1,6 @@
 # Festknappen
 
-**Version 1 beta** · [Tilføj i HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=AndersRN&repository=Festknappen&category=plugin) · [Hent spillet som ZIP](https://github.com/AndersRN/Festknappen/archive/refs/heads/main.zip) · [Hent de otte videoer med lyd](https://github.com/AndersRN/Festknappen/releases/download/v1.0.0-beta.1/Festknappen-videoer-v1.zip)
+**Version 1 beta 2** · [Tilføj i HACS](https://my.home-assistant.io/redirect/hacs_repository/?owner=AndersRN&repository=Festknappen&category=plugin) · [Hent spillet som ZIP](https://github.com/AndersRN/Festknappen/archive/refs/heads/main.zip) · [Hent videopakken](https://github.com/AndersRN/Festknappen/releases/download/v1.0.0-beta.1/Festknappen-videoer-v1.zip)
 
 Et dansk festspil til Home Assistant. Sæt en skærm frem, og lad gæsterne trykke på den røde knap. Måske skal de holde en nytårstale, udfordre en makker eller indføre en ny lov for hele selskabet.
 
@@ -22,7 +22,7 @@ Vælg **Hent spillet som ZIP** ovenfor, og pak spillet ud. Åbn `index.html` for
 <summary>Manuel installation uden HACS</summary>
 
 1. Hent og udpak spillets ZIP-fil, og kopiér `dist/Festknappen.js` til `/config/www/Festknappen.js`. Genstart Home Assistant, hvis du lige har oprettet mappen `www`.
-2. Gå til **Indstillinger → Dashboards → ⋮ → Ressourcer**, og tilføj `/local/Festknappen.js?v=1.0.0-beta.1` som JavaScript-modul. Du skal muligvis slå avanceret tilstand til.
+2. Gå til **Indstillinger → Dashboards → ⋮ → Ressourcer**, og tilføj `/local/Festknappen.js?v=1.0.0-beta.2` som JavaScript-modul. Du skal muligvis slå avanceret tilstand til.
 3. Genindlæs browseren, og vælg **Tilføj kort → Festknappen**. Korttypen er `custom:festknappen-card`.
 
 Brug kun én installationsmetode, så kortet registreres én gang.
@@ -42,11 +42,16 @@ Efter hvert tryk tæller knappen ned i fem minutter som standard. Alle drikke er
 | 🔮 Spåkuglen | Få en spådom for det nye år. | `Spaakuglen.mp4` | 8 sek. |
 | ⚔️ Duellen | Vælg en makker, før opgaven afsløres. | `Duellen.mp4` | 6 sek. |
 | 🎰 Jackpot | Få tre forsøg på den enarmede tyveknægt. Filmen vises ved 777. | `Jackpot.mp4` | 10 sek. |
-| 🪩 Dansegulvet kalder | Vis et dansetrin, som alle kopierer i 30 sekunder. | `Dansegulvet.mp4` | 5 sek. |
 
 **Jackpot** har som standard 15 % chance, når guldgaven er ledig, og sidste træk var et andet spil. Spillet holder styr på én guldgave, seks bordbomber og to konfettirør.
 
-**Brug én fælles skærm.** Browseren gemmer pauser, love og præmier lokalt. De synkroniseres ikke mellem enheder. Værtsmenuen er ulåst. Nulstil spillet her, før en ny fest begynder.
+**Brug én fælles skærm.** Browseren gemmer pauser, love og præmier lokalt. De synkroniseres ikke mellem enheder. Nulstil om nødvendigt spillet i værtsmenuen før en ny fest.
+
+## Lås værtsmenuen
+
+På det gemte dashboard er **Vært** skjult, indtil du vælger en firecifret kode under **Spillet → Værtskode** og gemmer kortet. Tryk på **🔒 Vært** og indtast koden på skærmen. Menuen låser igen, når du lukker den eller efter 30 sekunders inaktivitet. Tre forkerte forsøg giver 15 sekunders ventetid.
+
+Du kan ændre eller fjerne koden i editoren. Brug en særskilt festkode. Den gemmes læsbart i kortets konfiguration og beskytter kun mod gæsters tryk på skærmen. I den fritstående demo er menuen åben uden kode.
 
 ## Tilpas kortet
 
@@ -54,7 +59,7 @@ Start med at gemme kortet uden enheder. Tilføj derefter én funktion ad gangen.
 
 | Sektion | Indstillinger |
 | --- | --- |
-| Spillet | Festens navn, lyde, pause fra 1 til 60 minutter og jackpotchance |
+| Spillet | Festens navn, værtskode, lyde, pause fra 1 til 60 minutter og jackpotchance |
 | Belysning | To lysgrupper, lysstyrke og valgfrit lysscript |
 | TV og lyd | Videoafspiller, filmmappe, oplæsning, musikafspiller og forsinkelser |
 | Google Cast | Modtager samt stier til det gemte dashboard og den valgte visning |
@@ -63,7 +68,7 @@ Start med at gemme kortet uden enheder. Tilføj derefter én funktion ad gangen.
 
 [Hent videopakken med lyd (ZIP, 46 MB)](https://github.com/AndersRN/Festknappen/releases/download/v1.0.0-beta.1/Festknappen-videoer-v1.zip). Den er valgfri og hentes separat fra HACS. Du kan også bruge dine egne klip med filnavnene og varighederne i spiltabellen.
 
-1. Pak ZIP-filen ud. Den indeholder otte MP4-filer.
+1. Pak ZIP-filen ud. Brug de syv MP4-filer i tabellen. Den ekstra fil i den oprindelige pakke kan udelades.
 2. Læg filerne direkte i `/media/festfilm/` i Home Assistant, eller upload dem til roden af den lokale mediemappe. Behold filnavnene.
 3. Åbn kortets editor, vælg dit TV under **TV og lyd → Videoafspiller**, og slå **Brug MP4-klip fra mediemappen** til.
 4. Vælg den sti nedenfor, der passer til placeringen. Gem kortet, og prøv **Test film med musikpause**.
